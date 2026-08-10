@@ -3,8 +3,9 @@
     public class Hotel
     {
         public int Id { get; set; }
-        public String Name { get; set; }
+        public string Name { get; set; }
+        public string Address { get; set; } 
 
-        public Double Rating { get; set; }
+        public double Rating { get; set; }
     }
 }

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using HotelListing.Api.Data;
+using Microsoft.AspNetCore.Mvc;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -8,36 +9,71 @@ namespace HotelListing.Api.Controllers
     [ApiController]
     public class HotelsController : ControllerBase
     {
+        private static List<Hotel> hotels = new List<Hotel>
+        { 
+        new Hotel{ Id = 1, Name = "Grand Plaze", Address = "Address 1", Rating = 4.5 },
+        new Hotel { Id = 2, Name = "Ocean View", Address = "Address 2", Rating = 4.0 }
+        };    
         // GET: api/<HotelsController>
         [HttpGet]
-        public IEnumerable<string> Get()
+        public ActionResult<IEnumerable<Hotel>> Get()
         {
-            return new string[] { "value1", "value2" };
+            return Ok(hotels);
         }
 
         // GET api/<HotelsController>/5
         [HttpGet("{id}")]
-        public string Get(int id)
+        public ActionResult<Hotel> Get(int id)
         {
-            return "value";
+            var hotel = hotels.FirstOrDefault(h => h.Id == id);
+            if (hotel == null)
+            {
+                return NotFound();
+            }
+            return Ok(hotel);
         }
 
         // POST api/<HotelsController>
         [HttpPost]
-        public void Post([FromBody] string value)
+        public ActionResult<Hotel> Post([FromBody] Hotel newHotel)
         {
+            var existingHotel = hotels.FirstOrDefault(h => h.Id == newHotel.Id);
+            if(existingHotel != null)
+            {
+                return Conflict("A hotel with the same ID already exists.");
+            }
+            hotels.Add(newHotel);
+            return CreatedAtAction(nameof(Get), new { id = newHotel.Id }, newHotel);
         }
 
         // PUT api/<HotelsController>/5
         [HttpPut("{id}")]
-        public void Put(int id, [FromBody] string value)
+        public ActionResult Put(int id, [FromBody] Hotel updateHotel)
         {
+            var hotel = hotels.FirstOrDefault(h => h.Id == id);
+            if (hotel == null)
+            {
+                return NotFound();
+            }
+            hotel.Name = updateHotel.Name;
+            hotel.Address = updateHotel.Address;
+            hotel.Rating = updateHotel.Rating;
+            return NoContent();
         }
+          
+        
 
         // DELETE api/<HotelsController>/5
         [HttpDelete("{id}")]
-        public void Delete(int id)
+        public ActionResult Delete(int id)
         {
+            var hotel = hotels.FirstOrDefault(h => h.Id == id);
+            if (hotel == null)
+            {
+                return NotFound();
+            }
+            hotels.Remove(hotel);
+            return NoContent();
         }
     }
 }
