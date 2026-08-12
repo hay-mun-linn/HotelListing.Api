@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using HotelListing.Api.Data;
+using HotelListing.Api.DTOs.Country;
+using HotelListing.Api.DTOs.Hotel;
 
 namespace HotelListing.Api.Controllers;
 
@@ -11,38 +13,52 @@ public class CountriesController(HotelListingDbContext context) : ControllerBase
 
     // GET: api/Country
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Country>>> GetCountry()
+    public async Task<ActionResult<IEnumerable<GetCountriesDto>>> GetCountry()
     {
-        return await context.Countries.ToListAsync();
+       var countries = await context.Countries.Select(
+           c => new GetCountriesDto(c.CountryId, c.Name, c.ShortName)).ToListAsync();
+        return Ok(countries);
     }
 
     // GET: api/Country/5
     [HttpGet("{countryid}")]
-    public async Task<ActionResult<Country>> GetCountry(int countryid)
+    public async Task<ActionResult<GetCountryDto>> GetCountry(int countryid)
     {
         var country = await context.Countries
-            .Include(c => c.Hotels)
-            .FirstOrDefaultAsync(c => c.CountryId == countryid);
+            .Where(c => c.CountryId == countryid)
+            .Select(c => new GetCountryDto(c.CountryId,c.Name,c.ShortName,
+              c.Hotels.Select(h => new GetHotelSlimDto(h.Id, h.Name, h.Address, h.Rating)).ToList()
+            )).FirstOrDefaultAsync();
+            
 
         if (country == null)
         {
             return NotFound();
         }
 
-        return country;
+        return Ok(country);
     }
 
     // PUT: api/Country/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPut("{countryid}")]
-    public async Task<IActionResult> PutCountry(int? countryid, Country country)
+    public async Task<IActionResult> PutCountry(int? countryid, UpdateCountryDto country)
     {
-        if (countryid != country.CountryId)
+        if (countryid != country.Id)
         {
             return BadRequest();
         }
+        var existingCountry = await context.Countries.FindAsync(countryid);
 
-        context.Entry(country).State = EntityState.Modified;
+        if (existingCountry == null)
+        {
+            return NotFound();
+        }
+        existingCountry.Name = country.Name;
+        existingCountry.ShortName = country.ShortName;
+
+
+        context.Entry(existingCountry).State = EntityState.Modified;
 
         try
         {
@@ -66,12 +82,20 @@ public class CountriesController(HotelListingDbContext context) : ControllerBase
     // POST: api/Country
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPost]
-    public async Task<ActionResult<Country>> PostCountry(Country country)
+    public async Task<ActionResult<GetCountryDto>> PostCountry(CreateCountryDto country)
     {
-        context.Countries.Add(country);
+        var countryEntity = new Country
+        {
+            Name = country.Name,
+            ShortName = country.ShortName
+        };
+
+        context.Countries.Add(countryEntity);
         await context.SaveChangesAsync();
 
-        return CreatedAtAction("GetCountry", new { countryid = country.CountryId }, country);
+        var resultDto = new GetCountryDto(countryEntity.CountryId, countryEntity.Name, countryEntity.ShortName,[]);
+
+        return CreatedAtAction("GetCountry", new { countryid = countryEntity.CountryId }, resultDto);
     }
 
     // DELETE: api/Country/5

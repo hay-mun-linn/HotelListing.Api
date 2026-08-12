@@ -15,31 +15,31 @@ Content-Type: application/json
 {
    
    
-    "name": "Grand Plaza",
-    "address": "Address 1",
+    "name": "Space Plaza",
+    "address": "2",
     "rating": 4.5,
     "countryId": 3
 }
 
 ###
 
-@id=0
-DELETE {{HotelListing.Api_HostAddress}}/api/hotels/{{id}}
+@id=6
+DELETE {{HotelListing.Api_HostAddress}}/api/hotels/6
 
 ###
 
-GET {{HotelListing.Api_HostAddress}}/api/hotels/1
+GET {{HotelListing.Api_HostAddress}}/api/hotels/7
 
 ###
 
-PUT {{HotelListing.Api_HostAddress}}/api/hotels/1
+PUT {{HotelListing.Api_HostAddress}}/api/hotels/7
 Content-Type: application/json
 
 {
-  "id": 1,
-    "name": "Grand Plaza",
+  "id": 7,
+    "name": "Space Plaza",
     "address": "Address 1",
-    "rating": 4.5,
+    "rating": 3,
     "countryId": 1
 }
 
@@ -54,7 +54,7 @@ POST {{HotelListing.Api_HostAddress}}/api/countries
 Content-Type: application/json
 
 {
-  "name":"Test Country",
+  "name":"New Country",
   "shortName":"TC"
 }
 
@@ -65,15 +65,15 @@ DELETE {{HotelListing.Api_HostAddress}}/api/countries/
 ###
 
 @id=1
-GET {{HotelListing.Api_HostAddress}}/api/countries/1
+GET {{HotelListing.Api_HostAddress}}/api/countries/5
 
 ###
 
-PUT {{HotelListing.Api_HostAddress}}/api/countries/2
+PUT {{HotelListing.Api_HostAddress}}/api/countries/5
 Content-Type: application/json
 
 {
-  "countryId" :2,
+  "Id" :5,
   "name":"Jamaica",
   "shortName":"JM"
 }
